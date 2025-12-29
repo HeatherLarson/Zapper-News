@@ -3,7 +3,6 @@ import { useParams, Link } from 'react-router-dom';
 import { useSeoMeta } from '@unhead/react';
 import { Header } from '@/components/Header';
 import { PostItem } from '@/components/PostItem';
-import { FeedTabs } from '@/components/FeedTabs';
 import { useBatchPostStats } from '@/hooks/usePostStats';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,6 +12,7 @@ import { useNostr } from '@nostrify/react';
 import { useQuery } from '@tanstack/react-query';
 import type { NostrEvent } from '@nostrify/nostrify';
 import { type FeedType } from '@/hooks/usePosts';
+import { cn } from '@/lib/utils';
 
 export default function TagFeed() {
   const { tag } = useParams<{ tag: string }>();
@@ -30,9 +30,9 @@ export default function TagFeed() {
     queryKey: ['tag-posts', tag, feedType],
     queryFn: async (c) => {
       if (!tag) return [];
-      
+
       const signal = AbortSignal.any([c.signal, AbortSignal.timeout(10000)]);
-      
+
       const events = await nostr.query([{
         kinds: [1],
         '#t': [tag.toLowerCase()],
@@ -77,34 +77,49 @@ export default function TagFeed() {
     <div className="min-h-screen bg-background">
       <Header showBack />
 
-      <main className="max-w-4xl mx-auto px-4 py-4">
+      <main className="max-w-4xl mx-auto px-4 py-3">
         {/* Tag header */}
-        <div className="flex items-center justify-between gap-4 mb-4">
-          <div className="flex items-center gap-3">
-            <Badge variant="secondary" className="text-base px-3 py-1">
+        <div className="flex items-center justify-between gap-4 mb-3 pb-2 border-b border-border">
+          <div className="flex items-center gap-4">
+            <Badge variant="outline" className="text-sm px-2 py-0.5 font-normal">
               #{tag}
             </Badge>
-            <FeedTabs active={feedType} onChange={setFeedType} />
+
+            {/* Feed tabs */}
+            <div className="flex items-center gap-4">
+              {(['hot', 'recent', 'top'] as FeedType[]).map((type) => (
+                <button
+                  key={type}
+                  onClick={() => setFeedType(type)}
+                  className={cn(
+                    'text-sm transition-colors',
+                    feedType === type
+                      ? 'text-foreground font-semibold'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {type}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {user && (
-            <Link to={`/post?tag=${tag}`}>
-              <Button className="bg-[#f7d336] hover:bg-[#e5c22e] text-black font-semibold px-6 h-9">
-                post
-              </Button>
-            </Link>
-          )}
+          <Link to={user ? `/post?tag=${tag}` : '/login'}>
+            <Button className="bg-[#f7d336] hover:bg-[#e5c22e] text-black font-semibold px-5 h-8 text-sm">
+              post
+            </Button>
+          </Link>
         </div>
 
         {/* Posts list */}
-        <div className="divide-y divide-border">
+        <div>
           {isLoading ? (
             Array.from({ length: 10 }).map((_, i) => (
-              <div key={i} className="flex items-start gap-3 py-3">
-                <Skeleton className="w-5 h-5 shrink-0" />
-                <div className="flex-1 space-y-2">
-                  <Skeleton className="h-5 w-3/4" />
-                  <Skeleton className="h-3 w-1/2" />
+              <div key={i} className="flex items-start gap-2 py-2.5">
+                <Skeleton className="w-5 h-5 shrink-0 mt-0.5" />
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-4/5" />
+                  <Skeleton className="h-3 w-2/3" />
                 </div>
               </div>
             ))
@@ -121,21 +136,13 @@ export default function TagFeed() {
               );
             })
           ) : (
-            <div className="py-12 text-center">
+            <div className="py-16 text-center">
               <p className="text-muted-foreground mb-4">No posts with #{tag} yet</p>
-              {user ? (
-                <Link to={`/post?tag=${tag}`}>
-                  <Button className="bg-[#f7d336] hover:bg-[#e5c22e] text-black font-semibold">
-                    Be the first to post
-                  </Button>
-                </Link>
-              ) : (
-                <Link to="/login">
-                  <Button variant="outline">
-                    Log in to post
-                  </Button>
-                </Link>
-              )}
+              <Link to={user ? `/post?tag=${tag}` : '/login'}>
+                <Button className="bg-[#f7d336] hover:bg-[#e5c22e] text-black font-semibold">
+                  {user ? 'Be the first to post' : 'Log in to post'}
+                </Button>
+              </Link>
             </div>
           )}
         </div>

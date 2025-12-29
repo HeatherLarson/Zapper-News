@@ -20,6 +20,7 @@ export function PostItem({
   event, 
   commentCount = 0, 
   zapCount = 0,
+  boostAmount,
 }: PostItemProps) {
   const author = useAuthor(event.pubkey);
   
@@ -35,7 +36,8 @@ export function PostItem({
   const topicTags = event.tags
     .filter(([name]) => name === 't')
     .map(([, value]) => value)
-    .slice(0, 2); // Limit to 2 tags
+    .filter(t => t !== 'zapnews') // Filter out the discovery tag
+    .slice(0, 2);
 
   const displayName = author.data?.metadata?.name || genUserName(event.pubkey);
   const noteId = nip19.noteEncode(event.id);
@@ -52,7 +54,7 @@ export function PostItem({
   };
 
   return (
-    <div className="flex items-start gap-3 py-3 border-b border-border last:border-b-0 group">
+    <div className="flex items-start gap-2 py-2.5 group">
       {/* Zap/Vote button */}
       <ZapVoteButton event={event} />
 
@@ -62,7 +64,7 @@ export function PostItem({
         <div className="flex items-baseline gap-2 flex-wrap">
           <Link 
             to={`/${noteId}`}
-            className="text-foreground hover:text-foreground/80 font-medium text-[15px] leading-tight"
+            className="text-foreground hover:text-foreground/80 font-medium leading-snug"
           >
             {title}
           </Link>
@@ -80,11 +82,11 @@ export function PostItem({
         </div>
 
         {/* Meta row */}
-        <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5 flex-wrap">
+        <div className="flex items-center gap-1 text-[13px] text-[#8b8b8b] mt-0.5 flex-wrap">
           <span>{formatNumber(zapCount)} sats</span>
-          <span className="mx-0.5">\</span>
+          <span>\</span>
           <span>{commentCount} comment{commentCount !== 1 ? 's' : ''}</span>
-          <span className="mx-0.5">\</span>
+          <span>\</span>
           <Link 
             to={`/${npub}`}
             className="text-[#3b82f6] hover:underline"
@@ -92,17 +94,25 @@ export function PostItem({
             @{displayName}
           </Link>
           
-          {/* Cowboy icons - can add reputation system later */}
-          <span className="text-muted-foreground/60">🤠⚡️🏹</span>
+          {/* User badges/icons */}
+          <span className="opacity-60">🤠⚡🏹</span>
           
           <span>{timeAgo(event.created_at)}</span>
+          
+          {/* Boost amount if present */}
+          {boostAmount && boostAmount > 0 && (
+            <>
+              <span>\</span>
+              <span>{formatNumber(boostAmount)} boost</span>
+            </>
+          )}
           
           {/* Topic tags */}
           {topicTags.map((tag) => (
             <Link key={tag} to={`/t/${tag}`}>
               <Badge 
-                variant="secondary" 
-                className="ml-1 text-[10px] px-1.5 py-0 h-4 font-normal hover:bg-secondary/80"
+                variant="outline" 
+                className="ml-1 text-[11px] px-1.5 py-0 h-[18px] font-normal border-border text-muted-foreground hover:bg-muted"
               >
                 {tag}
               </Badge>
@@ -110,7 +120,7 @@ export function PostItem({
           ))}
           
           {/* More options */}
-          <button className="ml-1 text-muted-foreground/50 hover:text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+          <button className="ml-1 text-muted-foreground/40 hover:text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
             <MoreHorizontal className="h-4 w-4" />
           </button>
         </div>

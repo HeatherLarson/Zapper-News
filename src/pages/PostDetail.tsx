@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
-import { MoreHorizontal, List, Share2, Paperclip, UserCircle2 } from 'lucide-react';
+import { MoreHorizontal, List, Share2, Paperclip, Info, Bot } from 'lucide-react';
 import { LoginArea } from '@/components/auth/LoginArea';
 
 export default function PostDetail() {
@@ -78,6 +78,7 @@ export default function PostDetail() {
     return post.tags
       .filter(([name]) => name === 't')
       .map(([, value]) => value)
+      .filter(t => t !== 'zapnews')
       .slice(0, 3);
   }, [post]);
 
@@ -109,10 +110,10 @@ export default function PostDetail() {
         <Header showBack />
         <main className="max-w-4xl mx-auto px-4 py-4">
           <div className="space-y-4">
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-2">
               <Skeleton className="w-5 h-5" />
               <div className="flex-1 space-y-2">
-                <Skeleton className="h-6 w-3/4" />
+                <Skeleton className="h-5 w-3/4" />
                 <Skeleton className="h-4 w-1/2" />
               </div>
             </div>
@@ -141,53 +142,53 @@ export default function PostDetail() {
 
       <main className="max-w-4xl mx-auto px-4 py-4">
         {/* Post header */}
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-2">
           <ZapVoteButton event={post} />
 
           <div className="flex-1 min-w-0">
             {/* Title */}
-            <h1 className="text-lg font-medium text-foreground leading-tight">
+            <h1 className="text-base font-medium text-foreground leading-snug">
               {title}
             </h1>
 
             {/* Meta row */}
-            <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1 flex-wrap">
+            <div className="flex items-center gap-1 text-[13px] text-[#8b8b8b] mt-0.5 flex-wrap">
               <span>{formatNumber(stats?.totalSats || 0)} sats</span>
-              <span className="mx-0.5">\</span>
+              <span>\</span>
               <span>{stats?.commentCount || 0} comment{(stats?.commentCount || 0) !== 1 ? 's' : ''}</span>
-              <span className="mx-0.5">\</span>
+              <span>\</span>
               <Link
                 to={`/${npub}`}
                 className="text-[#3b82f6] hover:underline"
               >
                 @{displayName}
               </Link>
-              <span className="text-muted-foreground/60">🤠⚡️🏹</span>
+              <span className="opacity-60">🤠⚡🏹</span>
               <span>{timeAgo(post.created_at)}</span>
 
               {topicTags.map((tag) => (
                 <Link key={tag} to={`/t/${tag}`}>
                   <Badge
-                    variant="secondary"
-                    className="ml-1 text-[10px] px-1.5 py-0 h-4 font-normal hover:bg-secondary/80"
+                    variant="outline"
+                    className="ml-1 text-[11px] px-1.5 py-0 h-[18px] font-normal border-border text-muted-foreground hover:bg-muted"
                   >
                     {tag}
                   </Badge>
                 </Link>
               ))}
 
-              <button className="ml-1 text-muted-foreground/50 hover:text-muted-foreground">
+              <button className="ml-1 text-muted-foreground/40 hover:text-muted-foreground">
                 <MoreHorizontal className="h-4 w-4" />
               </button>
             </div>
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center gap-2 text-muted-foreground">
-            <button className="p-2 hover:bg-muted rounded-md">
+          <div className="flex items-center gap-1 text-muted-foreground">
+            <button className="p-1.5 hover:bg-muted rounded">
               <List className="h-5 w-5" />
             </button>
-            <button className="p-2 hover:bg-muted rounded-md">
+            <button className="p-1.5 hover:bg-muted rounded">
               <Share2 className="h-5 w-5" />
             </button>
           </div>
@@ -195,32 +196,32 @@ export default function PostDetail() {
 
         {/* Post body */}
         {body && (
-          <div className="mt-6 prose prose-sm dark:prose-invert max-w-none">
+          <div className="mt-6 text-[15px] text-foreground leading-relaxed prose-zn">
             <NoteContent event={{ ...post, content: body }} />
           </div>
         )}
 
         {/* Comment form */}
-        <div className="mt-8 border border-border rounded-lg overflow-hidden">
+        <div className="mt-8 border border-border rounded-md overflow-hidden">
           {user ? (
             <form onSubmit={handleSubmitComment}>
               <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'write' | 'preview')}>
-                <div className="flex items-center justify-between px-3 border-b border-border">
-                  <TabsList className="bg-transparent h-10 p-0 gap-4">
+                <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-muted/30">
+                  <TabsList className="bg-transparent h-auto p-0 gap-4">
                     <TabsTrigger
                       value="write"
-                      className="data-[state=active]:bg-transparent data-[state=active]:shadow-none border-b-2 data-[state=active]:border-foreground border-transparent rounded-none px-0 font-medium"
+                      className="data-[state=active]:bg-transparent data-[state=active]:shadow-none text-sm px-0 py-1 font-medium data-[state=active]:text-foreground text-muted-foreground"
                     >
                       write
                     </TabsTrigger>
                     <TabsTrigger
                       value="preview"
-                      className="data-[state=active]:bg-transparent data-[state=active]:shadow-none border-b-2 data-[state=active]:border-foreground border-transparent rounded-none px-0 font-medium"
+                      className="data-[state=active]:bg-transparent data-[state=active]:shadow-none text-sm px-0 py-1 font-medium data-[state=active]:text-foreground text-muted-foreground"
                     >
                       preview
                     </TabsTrigger>
                   </TabsList>
-                  <button type="button" className="text-muted-foreground hover:text-foreground">
+                  <button type="button" className="text-muted-foreground hover:text-foreground p-1">
                     <Paperclip className="h-4 w-4" />
                   </button>
                 </div>
@@ -230,14 +231,14 @@ export default function PostDetail() {
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}
                     placeholder="fractions of a penny for your thoughts?"
-                    className="min-h-[120px] border-0 rounded-none focus-visible:ring-0 resize-y"
+                    className="min-h-[100px] border-0 rounded-none focus-visible:ring-0 resize-y text-sm"
                     disabled={isPostingComment}
                   />
                 </TabsContent>
 
-                <TabsContent value="preview" className="m-0 p-4 min-h-[120px]">
+                <TabsContent value="preview" className="m-0 p-4 min-h-[100px]">
                   {commentText ? (
-                    <div className="prose prose-sm dark:prose-invert">
+                    <div className="text-sm prose-zn">
                       {commentText}
                     </div>
                   ) : (
@@ -246,21 +247,24 @@ export default function PostDetail() {
                 </TabsContent>
               </Tabs>
 
-              <div className="flex items-center justify-center gap-2 p-3 border-t border-border">
+              <div className="flex items-center justify-center gap-3 p-3 border-t border-border">
                 <Button
                   type="submit"
                   disabled={!commentText.trim() || isPostingComment}
-                  className="bg-[#f97316] hover:bg-[#ea580c] text-white font-semibold px-6"
+                  className="bg-[#f97316] hover:bg-[#ea580c] text-white font-semibold px-5 h-9"
                 >
-                  {isPostingComment ? 'posting...' : 'reply'} 10 sats
+                  {isPostingComment ? 'posting...' : 'reply'} <span className="ml-1 opacity-80">10 sats</span>
                 </Button>
-                <button type="button" className="text-muted-foreground">
-                  <UserCircle2 className="h-5 w-5" />
+                <button type="button" className="text-muted-foreground hover:text-foreground">
+                  <Bot className="h-5 w-5" />
+                </button>
+                <button type="button" className="text-muted-foreground hover:text-foreground">
+                  <Info className="h-5 w-5" />
                 </button>
               </div>
             </form>
           ) : (
-            <div className="p-6 text-center">
+            <div className="p-8 text-center">
               <p className="text-muted-foreground mb-4">Log in to reply</p>
               <LoginArea />
             </div>
@@ -269,14 +273,10 @@ export default function PostDetail() {
 
         {/* Comments */}
         <div className="mt-8 space-y-4">
-          <h2 className="text-lg font-semibold text-foreground">
-            {stats?.commentCount || 0} Comments
-          </h2>
-
           {commentsLoading ? (
             <div className="space-y-4">
               {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="border border-border rounded-lg p-4 space-y-3">
+                <div key={i} className="border border-border rounded-md p-4 space-y-3">
                   <div className="flex items-center gap-2">
                     <Skeleton className="h-4 w-24" />
                     <Skeleton className="h-4 w-16" />
@@ -286,13 +286,13 @@ export default function PostDetail() {
               ))}
             </div>
           ) : comments.length > 0 ? (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {comments.map((comment: NostrEvent) => (
-                <CommentItem key={comment.id} comment={comment} root={post} />
+                <CommentItem key={comment.id} comment={comment} />
               ))}
             </div>
           ) : (
-            <div className="text-center py-8 text-muted-foreground">
+            <div className="text-center py-8 text-muted-foreground text-sm">
               <p>No comments yet. Be the first to reply!</p>
             </div>
           )}
@@ -303,40 +303,40 @@ export default function PostDetail() {
 }
 
 // Comment component
-function CommentItem({ comment, root }: { comment: NostrEvent; root: NostrEvent }) {
+function CommentItem({ comment }: { comment: NostrEvent }) {
   const author = useAuthor(comment.pubkey);
   const displayName = author.data?.metadata?.name || genUserName(comment.pubkey);
   const npub = nip19.npubEncode(comment.pubkey);
   const { data: stats } = usePostStats(comment.id);
 
   return (
-    <div className="border border-border rounded-lg">
+    <div className="border border-border rounded-md overflow-hidden">
       {/* Comment header */}
-      <div className="flex items-center gap-2 px-4 py-2 border-b border-border bg-muted/30">
-        <ZapVoteButton event={comment} className="p-0" />
-        <Link to={`/${npub}`} className="text-[#3b82f6] hover:underline text-sm font-medium">
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-muted/30 text-[13px]">
+        <ZapVoteButton event={comment} className="p-0 scale-90" />
+        <Link to={`/${npub}`} className="text-[#3b82f6] hover:underline font-medium">
           @{displayName}
         </Link>
-        <span className="text-muted-foreground/60 text-xs">🤠⚡️</span>
-        <span className="text-xs text-muted-foreground">{timeAgo(comment.created_at)}</span>
+        <span className="text-muted-foreground/60">🤠⚡</span>
+        <span className="text-[#8b8b8b]">{timeAgo(comment.created_at)}</span>
         {stats && stats.totalSats > 0 && (
-          <span className="text-xs text-muted-foreground ml-auto">
+          <span className="text-[#8b8b8b] ml-auto">
             {formatNumber(stats.totalSats)} sats
           </span>
         )}
       </div>
 
       {/* Comment body */}
-      <div className="p-4 prose prose-sm dark:prose-invert max-w-none">
+      <div className="p-3 text-[15px] prose-zn">
         <NoteContent event={comment} />
       </div>
 
       {/* Comment footer */}
-      <div className="flex items-center gap-4 px-4 py-2 border-t border-border">
-        <button className="text-xs text-muted-foreground hover:text-foreground">
+      <div className="flex items-center gap-4 px-3 py-2 border-t border-border text-[13px]">
+        <button className="text-muted-foreground hover:text-foreground">
           reply
         </button>
-        <button className="text-xs text-muted-foreground hover:text-foreground">
+        <button className="text-muted-foreground hover:text-foreground">
           <MoreHorizontal className="h-4 w-4" />
         </button>
       </div>

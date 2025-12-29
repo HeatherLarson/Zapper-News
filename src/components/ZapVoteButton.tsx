@@ -14,29 +14,29 @@ export function ZapVoteButton({ event, filled = false, className }: ZapVoteButto
   const { user } = useCurrentUser();
   const [isHovered, setIsHovered] = useState(false);
 
-  const UpvoteIcon = ({ filled, className }: { filled: boolean; className?: string }) => (
-    <svg 
-      viewBox="0 0 24 24" 
-      className={cn("w-5 h-5", className)}
-      fill={filled ? "currentColor" : "none"}
+  // Simple upvote arrow matching Stacker News style
+  const UpvoteArrow = ({ active }: { active: boolean }) => (
+    <svg
+      viewBox="0 0 24 24"
+      className={cn(
+        "w-[18px] h-[18px] transition-colors",
+        active ? "text-[#f7931a]" : "text-[#a5a5a5]"
+      )}
+      fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <path d="M12 4L20 14H4L12 4Z" />
+      <path d="M12 5L5 15h14L12 5z" fill={active ? "currentColor" : "none"} />
     </svg>
   );
 
   if (!user) {
     return (
-      <button 
-        className={cn(
-          "flex-shrink-0 p-1 text-muted-foreground/50 cursor-default",
-          className
-        )}
-        disabled
-      >
-        <UpvoteIcon filled={false} />
-      </button>
+      <div className={cn("flex-shrink-0 pt-0.5", className)}>
+        <UpvoteArrow active={false} />
+      </div>
     );
   }
 
@@ -44,16 +44,13 @@ export function ZapVoteButton({ event, filled = false, className }: ZapVoteButto
     <ZapDialog target={event}>
       <button
         className={cn(
-          "flex-shrink-0 p-1 transition-colors cursor-pointer",
-          filled || isHovered
-            ? "text-[#f7931a]" 
-            : "text-muted-foreground/50 hover:text-[#f7931a]",
+          "flex-shrink-0 pt-0.5 cursor-pointer transition-transform hover:scale-110",
           className
         )}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
-        <UpvoteIcon filled={filled || isHovered} />
+        <UpvoteArrow active={filled || isHovered} />
       </button>
     </ZapDialog>
   );
