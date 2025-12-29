@@ -6,6 +6,7 @@ import { useAuthor } from '@/hooks/useAuthor';
 import { useExchangeRate } from '@/hooks/useExchangeRate';
 import { useTheme } from '@/hooks/useTheme';
 import { genUserName } from '@/lib/genUserName';
+import { Logo } from '@/components/Logo';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -50,9 +51,7 @@ export function Header({ showBack = false }: HeaderProps) {
           )}
 
           <Link to="/" className="flex items-center">
-            <span className="text-3xl font-serif italic font-bold text-foreground tracking-tight">
-              SN
-            </span>
+            <Logo className="h-7 text-foreground" />
           </Link>
 
           <Link to="/search" className="text-muted-foreground hover:text-foreground transition-colors">
